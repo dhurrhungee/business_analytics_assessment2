@@ -1,0 +1,573 @@
+---
+title: "ECOM5005 -- Business Analytics RStudio Report"
+author: "Group 66: Muzammil Zulfiqar(21685006), Dimitri Hurrhungee (ID), Susmita Sedhai(ID)"
+date: "Due on 3 October 2025 at 23:59 AWST"
+output: 
+  bookdown::pdf_document2:
+  fig_caption: true
+  number_sections: true
+header-includes:
+toc: false
+---
+
+**Important Instructions**
+
+1. Except for your Group Number, Student Names and IDs, **DO NOT** change anything in the YAML above.
+
+2. You have to install `tinytex` if not installed already.
+  - First Type: install.packages("tinytex") in the console.
+  - Second, Type: tinytex::install_tinytex().
+  - Restart R after the installation.
+
+3. Install any other packages you may need for the assessment using the "Packages" tab in the output panel or the "install.packages()" function in the console.
+
+4. Make sure your knitted PDF output is well organised as much as possible. Try and break to the next line, any code or text in the code chunks that exceed the code chunk margins. 
+
+5. Your responses and interpretations should be in the text section. Remember you can still implement a simple code in the text chunks -- Hints have been given in this regard where necessary. **Stick to the Word Limits** to the responses to avoid losing points.  All your main codes should be in the code chunks. Follow the code chunks and the sub-headings with instructions carefully to answer the questions. **AVOID** as much as possible creating additional sub-headings in the code chunks.
+
+6. You are allowed to use any AI tool of your choice. Be mindful AI tools may give wrong answers. It is your responsibility to verify the output for correctness. You are to insert 3 samples of the Prompts you used in the AI tool and the responses from the AI tool. The relevant sections requiring these samples are clearly indicated.
+
+7. It is a good practice to occasionally knit your file to make sure the PDF is knitted successfully.
+
+8. Clarity of the report will attract points.
+
+**Assessment Goal**
+
+The goal of this group assessment is to develop a predictive model given the **student_depression_dataset.csv** dataset depending on your group. Students will explore the dataset, select appropriate predictors, build a statistical model in R, and present their findings in a structured report which is the knitted pdf file. 
+
+The assessment emphasises data preprocessing, thoughtful predictor selection, model building, and clear communication of results. The assessment also introduces students to how AI tools can be incorporated into Business Analytics.
+
+
+```{r setup, include=FALSE}
+
+# Also do not change anything in this code chunk.
+
+library(tidyverse) # Data manipulation, visualization, and piping
+library(kableExtra)
+
+knitr::opts_chunk$set(
+  echo = TRUE, 
+  tidy = FALSE, 
+  tidy.opts = list(width.cutoff = 90), # Wrap code at 90 characters
+  comment = NA,  # Remove comment prefix (e.g., ##)
+  size = "small"  # Smaller font for code
+)
+options(width = 90)
+
+rm(list=ls(all=TRUE)) # this code clears all output from your Environment
+```
+
+
+```{r init-libraries, message=FALSE, warning=FALSE, include=FALSE}
+
+## Load all the necessary packages here.
+# If you haven't installed them kindly do.
+# You need to be able to install them as practiced in the computer labs.
+
+library(leaps)         # Performs stepwise regression model selection
+library(knitr)         # Creates dynamic reports (e.g., R Pointsdown)
+library(Hmisc)         # Miscellaneous stats functions (e.g., correlations)
+library(moderndive)    # Modern regression and visualization tools
+```
+
+The structure of this R Markdown document has text sections and code chuncks. Provide any text responses or interpretations in the text sections. 
+
+# Exploratory Data Analysis (EDA)
+
+## Import the **student_depression_dataset.csv** dataset assigned to your group and assign it to the object "**depress**" and take a look at the dataset. (0.5 Point)
+
+```{r Q1 import-data}
+# Load the dataset here
+
+
+# Take a look at the structure of your dataset. 
+
+
+```
+
+## 1) How many variables are in your dataset? how many of them are categorical or character variables? and 2) How many missing data points are in your dataset? (0.5 points)
+
+(Hint: You can use in-text r code `r`  to insert a code in the text section)
+
+(Hint: you use ncol, sum and sapply functions) 
+1st Response here (Number of variables and categorical/character variables):
+
+
+2nd Response here (Number of missing observations):
+
+
+## Clean your dataset of all missing data points if any and assign this to a new object name: "**depress_clean**". Then verify that there are no missing data points in the cleaned dataset. (0.5 Points)
+
+```{r Q1a}
+## Remove missing observations and assign to a new object "depress_clean"
+
+
+```
+
+Verify the total number of missing observations in the cleaned dataset.
+
+(Hint: You can use in-text r code `r`  to insert a code in the text section)
+
+Response here: 
+
+
+## Check the levels of each of the character variables. Use the AI prompt and provide the screenshot after the code chunk (0.75 Point). 
+
+```{r Q2ai}
+# Identify character or categorical variables
+
+# Check the levels (unique values) for each character/categorical variable
+
+
+```
+
+### Insert a screenshot of the Prompt from the AI model for Levels check below. 
+
+**Hint**: use ``![Caption](Directory){ width=50% }``. Insert the caption of the figure and the directory to the image file accordingly. Feel free to change the width size to fit nicely in your knitted PDF file.
+
+
+
+### Do you think the **Depression** variable should be an integer type date as it is in the dataset? (0.25 Points)
+
+Respond here (Max. 20 Words): 
+
+## Since we want to work through the variables in the dataset, carefully examine the dataset and create factor variables where necessary. Verify afterwards that the factor variables were created succesfully. (0.5 Point)
+
+```{r factor-var}
+
+## Create factor variables. Assign to the same dataframe "depress_clean".
+## Hints: Use the mutate() function to create the factor variables. 
+  ### Assign to the same variable names as they appear in the dataset.
+  ### For depression variable, assign  "yes" for 1 and "no" for 0.
+
+
+
+
+# Optional: Confirm the conversion
+
+
+
+```
+
+## Now use the following short variable names for the variables in the dataset: (0.5 Points)
+
+ Have.you.ever.had.suicidal.thoughts..  \( \rightarrow \) Suicide
+ 
+ Family.History.of.Mental.Illness       \( \rightarrow \) Mental
+ 
+ Sleep.Duration                         \( \rightarrow \) Sleep
+ 
+ Dietary.Habits                         \( \rightarrow \) Diet
+ 
+ Depression                             \( \rightarrow \) Depress
+ 
+ Profession                             \( \rightarrow \) Prof
+ 
+ Academic.Pressure                      \( \rightarrow \) Acad
+ 
+ Work.Pressure                          \( \rightarrow \)  Work
+ 
+ Study.Satisfaction                     \( \rightarrow \) Study
+ 
+ Job.Satisfaction                       \( \rightarrow \) Job
+ 
+ Work.Study.Hours                       \( \rightarrow \) WorkHrs
+ 
+ Financial.Stress                       \( \rightarrow \) FinStress
+ 
+
+```{r rename-vars}
+library(dplyr)
+
+# Rename the variables below and assign to the same object "depress_clean".
+# Hint: use the rename() function.
+
+
+# Optional: View the new column names.
+
+```
+
+
+## We may not need to use **id**. Also, it seems **Work Pressure** and **Job Satisfaction** have only zeros. Drop **id**, **Work** and **Job** from the dataset. Also remove all observations with CGPA of zero (may influence negatively the data analysis). (0.5 Points)
+
+```{r drop-vars}
+
+# Drop id, Work and Job and assign to the same object "depress_clean"
+
+
+# Remove all observations with CGPA of zero. Hint: use the filter() function.
+# Assign to the same object "depress_clean"
+
+
+```
+
+# Data Visualisation
+Our first goal will be to predict **CGPA**.  before that let's do some data visualisation considering this variable and the predictors.
+
+## First, plot the distribution of **CGPA** by **depression status** of the person. (0.5 Point)
+
+```{r dist-CGPA, fig.cap=" Distribution of CGPA", out.width="70%", fig.align='center'}
+
+# Create a graph of the distribution of CGPA. 
+# Visualize by depression status (Hint: Use face_grid or facet_wrap). 
+# Add a title and center it.
+
+
+```
+
+### Comment on the distribution of CGPA based on the depression status. (0.5 Points)
+
+Response here (Max. 30 words): 
+
+
+## Take a graphical look at the pairwise correlation between all numeric variables in the dataset. Use the AI model and provide a screenshot of the prompt and response after the code chunk. (0.75 Points)
+
+```{r correlation, fig.cap="Corerlation Matrix", out.width="50%", fig.align='center'}
+
+library(corrplot)      # Visualizes correlation matrices
+library(tidyverse)
+
+# create a new dataframe "numeric_data" that contains only the numeric variables 
+
+# Compute the correlation matrix (Pearson) Hint: use the cor() function.  
+
+
+# Visualize the correlation matrix. Hint: use corrplot().
+
+
+
+```
+
+### Insert a screenshot of the Prompt from the AI model for Correlation matrix below. 
+
+**Hint**: use ``![Caption](Directory){ width=60% }``. Insert the caption of the figure and the directory to the image file accordingly. Feel free to change the width size to fit nicely in your knitted PDF file.
+
+
+### (1) Give a general comment about the correlations. (2) Also comment on the correlations of the **predictors** with the **dependent** variable. Which of them is likely to be a good predictor (0.5 treshold)? (3) Concerning the predictors, is there potential for multicollinearity (0.7 treshold)? Explain. (0.75 Points)
+
+
+**Response here:**
+
+(1) General comments (Max. of 20 words):
+
+
+(2) Predictors and outcome variable (Max. of 50 words):
+
+
+(3) Is there potential of multicollinearity? Explain (Max. of 20 words):
+
+
+##  Distribution of Depression Status 
+For our second goal, we will be predicting **depression**. Hence, let's explore this dependent variable.
+
+### Table and Bar chart: Count and Proportion of Depression Status 
+
+Provide a table that shows the **count** and **proportion** of **depression status**. (1.5 Points)
+
+```{r tabcount, results='asis', message=FALSE, warning=FALSE}
+library(tidyverse); library(kableExtra)
+
+# Hints: Create the table which has 3 columns: 
+# (1) the depression status; 
+# (2) The counts of each status; 
+# (3) the proportion % of each depression status rounded to 2 decimals.
+# Assign this to new object called "depress_summary".    
+
+
+# Format the table with kable. Hint: use kableExtra::kbl() function. 
+# Remember to add a table Caption Also use the "pipe" format.
+
+```
+
+### Now plot a **bar chart** to show the **count** of **depressed** and **undepressed** individuals. (1 Point)
+
+```{r barplot, fig.cap="Bar Chart of Depression Status", message=FALSE, warning=FALSE, out.width="70%", fig.align='center'}
+
+library(ggplot2)
+
+# Create the bar chart and assign to an object "bar_plot". Remember to label the axis.
+# Set the bar width to 0.6
+
+
+# Print the bar plot 
+
+```
+
+# Multiple linear regression model of CGPA on all other variables. The regression model is speficied below.
+
+$$
+\begin{aligned}
+CGPA &= \beta_0 + \beta_1 \text{Gender} + \beta_2 \text{Age} + \beta_3 \text{City} + \beta_4 \text{Prof} + \beta_5 \text{Acad} \\
+&\quad + \beta_6 \text{Study} + \beta_7 \text{Sleep} + \beta_8 \text{Diet} + \beta_9 \text{Degree} \\
+&\quad + \beta_{10} \text{Suicide} + \beta_{11} \text{WorkHrs} + \beta_{12} \text{FinStress} + \beta_{13} \text{Mental} \\
+&\quad + \beta_{14} \text{Depress} + \epsilon
+\end{aligned}
+$$
+          
+## Now estimate the multiple linear regression model and assign it to an object "CGPA_model" using the new dataframe "depress_clean". Take a look at the regression output.(1 Points)
+
+```{r reg-model}
+
+# Fit the regression model here and assign to the object. 
+# Hint: Use the `lm` function.
+
+
+
+# Take a look at the model here.
+
+```
+
+## Provide a brief interpretation of the regression summary following the questions below. (1.5 Point)
+
+(1) Are the predictors jointly significant in predicting **CGPA**?  
+
+Response here (Max. 20 words):  
+
+(2) What percentage variation in **CGPA** is explained by the predictors? 
+
+Response here (Max. 20 words): 
+
+(3) Interpret the coefficient of the predictor **Acad**
+
+Response here (Max 20 words): 
+
+  
+## It seems the model is not parsimonuos. We will perform and stepwise regression in this section.
+
+### Let's perform **backward stepwise** model selection using the function `step()` based on the depress_clean dataset. (1 Point)
+
+```{r bwd-regress}
+
+# Hint Use the `step()` function, we need to construct the full model:
+  # - Model with all the predictors included in the model.
+
+
+# Estimate the full Model: All predictors included. Assign it to the object "CGPA_all" 
+
+
+# Estimate the backward regression model. Assign it to the object "CGPA_bwd_step"
+# Set trace = 0 in the step() function to suppress the output.
+# Hint: use the step() function. 
+
+
+
+# print the final chosen multiple linear regression model 
+
+```
+
+### How many predictors are chosen using the backward stepwise regression? Identify these predictors. (0.5 Points)
+
+Response here (Max. 20 words): 
+
+
+
+
+###  Estimate the selected model and assign to the object "CGPA_model2".  (0.5 Points)
+
+```{r CGPA-model}
+
+# Fit the selected model here. Assign to the object "CGPA_model2". 
+
+
+# Take a look at the estimated model
+
+```
+
+#### Comment on the performance of the selected model using the coefficient of determination.  (0.5 Points)
+
+Response here (Max. 20 words): 
+
+#### Interpret the coefficeint of Gender. (0.5 Points)
+
+Response here (Max. 20 words): 
+
+
+## Let's check the performance of our two models using the root mean squared error (RMSE). 
+
+### Do an in-sample prediction of  CGPA for both models and estimate the RMSE for both models and comment on the results. (2.5 Points)
+
+```{r mod-perf-CGPA}
+
+library(Metrics)  # Performance metrics (e.g., MSE, RMSE)
+
+# 1) Predict both models. # Hint:  use the `predict` function.
+# Assign the first and second models to "CGPA_mod_pred" and "CGPA_mod2_pred" respectively.
+
+
+
+# 2) RMSE estimates. Assign the first and second models to "rmse_CGPA" and "rmse_CGPA2"
+# Hint: use the `Metrics::rmse` function from the Metrics package.
+
+
+
+# 3) Print both errors
+
+
+```
+
+#### Comment on the RMSE values. (0.5 Points)
+
+Response here: (Max. 30 words): 
+
+
+
+
+# Logistic regression. This time we want to specify depression as a function of all the predictors. 
+
+## First let's split the updated data into train and test. Perform a 70/30 split of the updated dataset into train/test splits. It is important to ensure that both datasets should contain similar proportions of depressed and non-depressed individuals and similar proportions of the profession. Hence, create a new variable which is an interaction between Depress and Prof and use this new variable to ensure the similar proportions. REMEMBER to drop the new variable from the train and test dataset. Also, in order to ensure replicability, set seed to 123. Print the proportion of depression in the train and test datasets. (4 Points)
+
+
+```{r sample-splitting}
+
+library(rsample)       # Data splitting for training/testing
+
+# Set the seed using 123
+set.seed(123) 
+
+# Create a composite stratification variable. 
+
+
+# Perform the initial split. Ensure similar proportions as done in the previous step. 
+
+
+# Split the data into train and test
+
+
+# Drop the composite stratification variable from the train the test datasets
+
+
+# verify that the proportions of Depress in the train and test datasets are similar. 
+# Hint: you can use the prop.table() function.
+
+
+```
+
+## Now, in order to ensure a parsimonuos model, let's perform a **forward stepwise** model selection using the function `step()` based on the train dataset. (1.5 Points)
+
+
+```{r fwd-model}
+
+# Hint Use the `step()` function, we need to construct two models:
+  # - Model with only the intercept term;
+  # - Model with all the predictors included in the model.
+
+# Model-1: intercept only model. Assign to the object "Depress_m0"
+
+
+# Model-2: All predictors included. Assign to the object "Depress_all"
+
+
+# Use the step() to estimate the model and assign it to the object "Depress_fwd_step". 
+# Set trace = 0
+
+
+
+# Take a look at the final chosen model. 
+
+
+```
+
+### How many predictors are chosen using the forward stepwise regression? List them. (0.5 Points)
+
+Response here (Max. 20 words): 
+
+
+### Using the selected model from the forward stepwise regression, fit the final selected logistics regression model. (0.5 Points)
+
+```{r final-fwd-mod}
+
+# Fit the model here and assign it to the object "Depress_final". 
+
+
+# Take a look at the fitted model using the summary function
+
+```
+
+### Coefficient Interpretations. Let’s interpret four coefficients. Round your estimates to 2 decimal places (2 Points). Hint: Use the `r` to call for the coefficient and estimate the effect.
+
+(1) If **Acad** increases by 1 unit: 
+
+Response here (Max. 20 words): 
+
+(2) If **Age** increases by 1 year: 
+
+Response here (Max. 20 words): 
+
+
+(3) If the student **Sleep'Less than 5 hours'**: 
+
+Response here (Max. 20 words): 
+
+
+(4) If **WorkHrs** Reduce by 3 hour: 
+
+Response here (Max. 20 words):
+
+
+## Evaluate the model performance using the test dataset by using threshold 0.5 based on the following metrics: (1) Accuracy; (2) Sensitivity; and (3) Specificity. (1.5 Points) 
+```{r mod-perform-depress, warning=FALSE, message=FALSE}
+library(yardstick)
+
+# Predict using the test data and assign to the object "Depress_final_pred". 
+
+
+# Now predict depression status for threshold = 0.50 and assign to object: 
+# "Depress_status_pred_pt50"
+
+
+# Compute accuracy value and assign to the object "acc_th50". 
+# Hint: use "yardstick::accuracy_vec"
+
+
+# Compute sensitivity value and assign to the object "sens_th50".
+# Hint: use "yardstick::sens_vec"
+
+
+# Compute specificity value and assign to the object "spec_th50". 
+# Hint: use "yardstick::spec_vec"
+
+
+# Print all three metrics and round to 3 decimal palces.
+
+```
+
+### Insert a screenshot of the Prompt from the AI model for model performance below. 
+
+**Hint**: use ``![Caption](Directory){ width=60% }``. Insert the caption of the figure and the directory to the image file accordingly. Feel free to change the width size to fit nicely in your knitted PDF file.
+ 
+
+## Interpret the three evaluation metrics. (1.5 Points)
+
+**Response here:**
+
+Accuracy (Max. 20 words): 
+
+
+Sensitivity (Max. 20 words): 
+
+
+Specificity (Max. 20 words):
+
+
+## Plot the ROC curve.  (0.5 Points)
+
+
+```{r ROC-curve, fig.cap="ROC Curve", out.width="70%", fig.align='center'}
+
+## plot the ROC curve. Hint: use the "caTools::colAUC()" function.
+
+
+```
+
+
+### Interpret the AUC value (0.5 Points):
+
+**Response here (Max. 50 words):**
+
+
+
+
+
+
+\textbf{\Large The End}
+
